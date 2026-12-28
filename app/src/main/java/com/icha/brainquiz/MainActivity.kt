@@ -40,6 +40,7 @@ private fun IchaQuizApp() {
     var score by remember { mutableIntStateOf(0) }
     var selected by remember { mutableIntStateOf(-1) }
     var finished by remember { mutableStateOf(false) }
+    val submittedAnswers = remember { mutableStateListOf<Int>() }
 
     MaterialTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -54,12 +55,37 @@ private fun IchaQuizApp() {
                 if (finished) {
                     Text("Quiz completed!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text("Your score: $score out of ${quizQuestions.size}", style = MaterialTheme.typography.titleLarge)
+                    Text("Passed: $score  •  Failed: ${quizQuestions.size - score}", style = MaterialTheme.typography.titleMedium)
+                    HorizontalDivider()
+                    Text("Your answer review", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    quizQuestions.forEachIndexed { index, question ->
+                        val userAnswer = submittedAnswers.getOrElse(index) { -1 }
+                        val passed = userAnswer == question.answer
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (passed) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer
+                            )
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Question ${index + 1}: ${if (passed) "PASSED" else "FAILED"}", fontWeight = FontWeight.Bold)
+                                Text(question.prompt)
+                                Text("Your answer: ${question.choices.getOrElse(userAnswer) { "Not answered" }}")
+                                if (!passed) {
+                                    Text("Correct answer: ${question.choices[question.answer]}", fontWeight = FontWeight.SemiBold)
+                                } else {
+                                    Text("Correct answer: ${question.choices[question.answer]}")
+                                }
+                            }
+                        }
+                    }
                     Button(onClick = {
                         current = 0
                         score = 0
                         selected = -1
+                        submittedAnswers.clear()
                         finished = false
-                    }) { Text("Play again") }
+                    }, modifier = Modifier.fillMaxWidth()) { Text("Play again") }
                 } else {
                     val question = quizQuestions[current]
                     Text("Question ${current + 1} of ${quizQuestions.size}", style = MaterialTheme.typography.titleMedium)
@@ -76,6 +102,7 @@ private fun IchaQuizApp() {
                     }
                     Button(
                         onClick = {
+                            submittedAnswers.add(selected)
                             if (selected == question.answer) score++
                             if (current == quizQuestions.lastIndex) finished = true
                             else current++
