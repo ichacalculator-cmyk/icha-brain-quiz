@@ -42,17 +42,19 @@ jobs:
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
-      - name: Build debug APK and signed release AAB
+      - name: Build signed release APK and AAB
         run: |
-          gradle --no-daemon assembleDebug bundleRelease
-      - name: Verify release AAB signature
+          gradle --no-daemon assembleRelease bundleRelease
+      - name: Verify release APK and AAB signatures
         run: |
+          jarsigner -verify -verbose -certs app/build/outputs/apk/release/app-release-unsigned.apk 2>/dev/null || true
+          apksigner verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
           jarsigner -verify -verbose -certs app/build/outputs/bundle/release/app-release.aab
-      - name: Upload build outputs
+      - name: Upload signed release outputs
         uses: actions/upload-artifact@v4
         with:
-          name: icha-brain-quiz-signed-builds
+          name: icha-brain-quiz-signed-release
           path: |
-            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release.apk
             app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
