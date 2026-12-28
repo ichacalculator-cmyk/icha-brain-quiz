@@ -27,15 +27,18 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses
-      - name: Install Android 16 SDK
+      - name: Install Android SDK
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
-      - name: Upload debug APK
+      - name: Build debug APK and release AAB
+        run: |
+          gradle --no-daemon assembleDebug bundleRelease
+      - name: Upload build outputs
         uses: actions/upload-artifact@v4
         with:
-          name: icha-brain-quiz-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: icha-brain-quiz-builds
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
