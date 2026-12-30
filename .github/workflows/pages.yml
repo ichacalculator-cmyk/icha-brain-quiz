@@ -1,9 +1,10 @@
-name: Publish privacy policy
+name: Publish ICHA Brain Quiz website
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
     paths:
+      - index.html
       - privacy-policy.html
       - .github/workflows/pages.yml
 permissions:
@@ -24,10 +25,10 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Upload privacy policy
+      - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
-      - name: Deploy privacy policy
+      - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
