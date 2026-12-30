@@ -6,6 +6,8 @@ on:
     paths:
       - index.html
       - privacy-policy.html
+      - app.html
+      - developer.html
       - .github/workflows/pages.yml
 permissions:
   contents: read
